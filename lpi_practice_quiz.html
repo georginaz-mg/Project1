@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LPI Linux Professional Institute - Practice Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .quiz-container {
+            padding: 30px;
+        }
+
+        .question {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+            display: none;
+        }
+
+        .question.active {
+            display: block;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .question h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            line-height: 1.5;
+        }
+
+        .options {
+            list-style: none;
+        }
+
+        .options li {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .options li:hover {
+            border-color: #3498db;
+            background: #f0f8ff;
+            transform: translateX(5px);
+        }
+
+        .options li.selected {
+            background: #3498db;
+            color: white;
+            border-color: #2980b9;
+        }
+
+        .options li.correct {
+            background: #27ae60;
+            color: white;
+            border-color: #229954;
+        }
+
+        .options li.incorrect {
+            background: #e74c3c;
+            color: white;
+            border-color: #c0392b;
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            display: none;
+        }
+
+        .explanation h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .explanation p {
+            color: #856404;
+            line-height: 1.6;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .progress {
+            background: #ecf0f1;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            height: 20px;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .score-container {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            position: relative;
+        }
+
+        .score-excellent {
+            background: linear-gradient(135deg, #27ae60, #229954);
+        }
+
+        .score-good {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+
+        .score-needs-improvement {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .results-breakdown {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐧 LPI Practice Quiz</h1>
+            <p>Linux Professional Institute Certification Practice</p>
+        </div>
+        
+        <div class="quiz-container">
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width: 0%;">0%</div>
+            </div>
+
+            <!-- Question 1 -->
+            <div class="question active" data-question="1">
+                <h3>1. Which command is used to display the current working directory in Linux?</h3>
+                <ul class="options">
+                    <li data-answer="a">cd</li>
+                    <li data-answer="b">pwd</li>
+                    <li data-answer="c">ls</li>
+                    <li data-answer="d">dir</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>The <code>pwd</code> command stands for "print working directory" and displays the full path of the current directory. <code>cd</code> changes directories, <code>ls</code> lists directory contents, and <code>dir</code> is not a standard Linux command.</p>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="question" data-question="2">
+                <h3>2. What is the default file permission for a newly created file in Linux?</h3>
+                <ul class="options">
+                    <li data-answer="a">755</li>
+                    <li data-answer="b">644</li>
+                    <li data-answer="c">666</li>
+                    <li data-answer="d">777</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>New files are typically created with 644 permissions (rw-r--r--), which means read and write for the owner, and read-only for group and others. The actual permissions depend on the umask setting, but 644 is the most common default.</p>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="question" data-question="3">
+                <h3>3. Which command can be used to search for text within files?</h3>
+                <ul class="options">
+                    <li data-answer="a">find</li>
+                    <li data-answer="b">locate</li>
+                    <li data-answer="c">grep</li>
+                    <li data-answer="d">which</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p><code>grep</code> is used to search for text patterns within files. <code>find</code> searches for files and directories, <code>locate</code> finds files by name using a database, and <code>which</code> shows the path of executable files.</p>
+                </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="question" data-question="4">
+                <h3>4. What does the command 'chmod 755 filename' do?</h3>
+                <ul class="options">
+                    <li data-answer="a">Sets read, write, execute for owner; read, execute for group and others</li>
+                    <li data-answer="b">Sets read, write for owner; read for group and others</li>
+                    <li data-answer="c">Sets full permissions for everyone</li>
+                    <li data-answer="d">Sets no permissions for anyone</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>chmod 755 sets permissions to rwxr-xr-x: read, write, and execute for the owner (7), and read and execute for group and others (5 each). This is commonly used for executable files and directories.</p>
+                </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="question" data-question="5">
+                <h3>5. Which file contains user account information in Linux?</h3>
+                <ul class="options">
+                    <li data-answer="a">/etc/shadow</li>
+                    <li data-answer="b">/etc/passwd</li>
+                    <li data-answer="c">/etc/group</li>
+                    <li data-answer="d">/etc/hosts</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>/etc/passwd contains user account information including username, UID, GID, home directory, and shell. /etc/shadow contains encrypted passwords, /etc/group contains group information, and /etc/hosts contains hostname mappings.</p>
+                </div>
+            </div>
+
+            <!-- Question 6 -->
+            <div class="question" data-question="6">
+                <h3>6. What is the purpose of the 'sudo' command?</h3>
+                <ul class="options">
+                    <li data-answer="a">Switch user directory</li>
+                    <li data-answer="b">Execute commands as another user (typically root)</li>
+                    <li data-answer="c">Show user documentation</li>
+                    <li data-answer="d">System update</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p><code>sudo</code> allows users to execute commands with the security privileges of another user, typically root. It provides controlled access to administrative functions without giving users the root password.</p>
+                </div>
+            </div>
+
+            <!-- Question 7 -->
+            <div class="question" data-question="7">
+                <h3>7. Which command displays running processes in Linux?</h3>
+                <ul class="options">
+                    <li data-answer="a">top</li>
+                    <li data-answer="b">ps</li>
+                    <li data-answer="c">htop</li>
+                    <li data-answer="d">All of the above</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>All three commands display running processes: <code>ps</code> shows a snapshot of processes, <code>top</code> shows real-time process information, and <code>htop</code> is an enhanced version of top with a more user-friendly interface.</p>
+                </div>
+            </div>
+
+            <!-- Question 8 -->
+            <div class="question" data-question="8">
+                <h3>8. What does the 'ln -s' command create?</h3>
+                <ul class="options">
+                    <li data-answer="a">A hard link</li>
+                    <li data-answer="b">A symbolic link</li>
+                    <li data-answer="c">A copy of the file</li>
+                    <li data-answer="d">A backup file</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p><code>ln -s</code> creates a symbolic (soft) link, which is a file that points to another file or directory. Unlike hard links, symbolic links can span filesystems and link to directories.</p>
+                </div>
+            </div>
+
+            <!-- Question 9 -->
+            <div class="question" data-question="9">
+                <h3>9. Which command is used to compress files in Linux?</h3>
+                <ul class="options">
+                    <li data-answer="a">zip</li>
+                    <li data-answer="b">gzip</li>
+                    <li data-answer="c">tar</li>
+                    <li data-answer="d">All of the above</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>All three can compress files: <code>gzip</code> compresses individual files, <code>zip</code> creates compressed archives, and <code>tar</code> with compression options (like -z for gzip) can create compressed archives of multiple files and directories.</p>
+                </div>
+            </div>
+
+            <!-- Question 10 -->
+            <div class="question" data-question="10">
+                <h3>10. What is the root directory in Linux filesystem?</h3>
+                <ul class="options">
+                    <li data-answer="a">/root</li>
+                    <li data-answer="b">/</li>
+                    <li data-answer="c">/home</li>
+                    <li data-answer="d">/usr</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>The root directory is simply "/" - it's the top-level directory of the Linux filesystem hierarchy. /root is the home directory of the root user, /home contains user home directories, and /usr contains user programs and data.</p>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" id="prevBtn" onclick="changeQuestion(-1)" disabled>Previous</button>
+                <button class="btn" id="nextBtn" onclick="changeQuestion(1)">Next</button>
+                <button class="btn" id="submitBtn" onclick="submitQuiz()" style="display: none;">Submit Quiz</button>
+            </div>
+        </div>
+
+        <div class="score-container" id="scoreContainer">
+            <div class="score-circle" id="scoreCircle">
+                <span id="scoreText">0%</span>
+            </div>
+            <h2 id="scoreMessage">Your Results</h2>
+            <div class="results-breakdown" id="resultsBreakdown"></div>
+            <button class="btn" onclick="restartQuiz()">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = document.querySelectorAll('.question');
+        const totalQuestions = questions.length;
+        let currentQuestion = 0;
+        let userAnswers = {};
+        let quizSubmitted = false;
+
+        // Correct answers
+        const correctAnswers = {
+            1: 'b',  // pwd
+            2: 'b',  // 644
+            3: 'c',  // grep
+            4: 'a',  // chmod 755
+            5: 'b',  // /etc/passwd
+            6: 'b',  // execute as another user
+            7: 'd',  // all of the above
+            8: 'b',  // symbolic link
+            9: 'd',  // all of the above
+            10: 'b'  // /
+        };
+
+        function updateProgressBar() {
+            const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = Math.round(progress) + '%';
+        }
+
+        function showQuestion(n) {
+            questions.forEach(q => q.classList.remove('active'));
+            questions[n].classList.add('active');
+            
+            document.getElementById('prevBtn').disabled = (n === 0);
+            document.getElementById('nextBtn').style.display = (n === totalQuestions - 1) ? 'none' : 'inline-block';
+            document.getElementById('submitBtn').style.display = (n === totalQuestions - 1) ? 'inline-block' : 'none';
+            
+            updateProgressBar();
+        }
+
+        function changeQuestion(direction) {
+            const newQuestion = currentQuestion + direction;
+            if (newQuestion >= 0 && newQuestion < totalQuestions) {
+                currentQuestion = newQuestion;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // Handle option selection
+        document.addEventListener('click', function(e) {
+            if (e.target.matches('.options li') && !quizSubmitted) {
+                const questionNum = parseInt(e.target.closest('.question').dataset.question);
+                const options = e.target.parentElement.querySelectorAll('li');
+                
+                // Remove previous selection
+                options.forEach(opt => opt.classList.remove('selected'));
+                
+                // Select current option
+                e.target.classList.add('selected');
+                
+                // Store answer
+                userAnswers[questionNum] = e.target.dataset.answer;
+            }
+        });
+
+        function calculateScore() {
+            let correct = 0;
+            for (let i = 1; i <= totalQuestions; i++) {
+                if (userAnswers[i] === correctAnswers[i]) {
+                    correct++;
+                }
+            }
+            return (correct / totalQuestions) * 100;
+        }
+
+        function getScoreCategory(score) {
+            if (score >= 80) return 'excellent';
+            if (score >= 60) return 'good';
+            return 'needs-improvement';
+        }
+
+        function getScoreMessage(score) {
+            if (score >= 80) return 'Excellent! You\'re well prepared for the LPI exam!';
+            if (score >= 60) return 'Good job! Review the areas you missed and you\'ll be ready.';
+            return 'Keep studying! Focus on the fundamentals and try again.';
+        }
+
+        function showExplanations() {
+            questions.forEach((question, index) => {
+                const questionNum = index + 1;
+                const options = question.querySelectorAll('.options li');
+                const explanation = question.querySelector('.explanation');
+                const userAnswer = userAnswers[questionNum];
+                const correctAnswer = correctAnswers[questionNum];
+                
+                options.forEach(option => {
+                    const answerValue = option.dataset.answer;
+                    if (answerValue === correctAnswer) {
+                        option.classList.add('correct');
+                    } else if (answerValue === userAnswer && userAnswer !== correctAnswer) {
+                        option.classList.add('incorrect');
+                    }
+                });
+                
+                explanation.style.display = 'block';
+            });
+        }
+
+        function submitQuiz() {
+            if (Object.keys(userAnswers).length < totalQuestions) {
+                alert('Please answer all questions before submitting.');
+                return;
+            }
+            
+            quizSubmitted = true;
+            const score = calculateScore();
+            const category = getScoreCategory(score);
+            
+            // Show explanations
+            showExplanations();
+            
+            // Hide quiz, show results
+            document.querySelector('.quiz-container').style.display = 'none';
+            document.getElementById('scoreContainer').style.display = 'block';
+            
+            // Update score display
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreText = document.getElementById('scoreText');
+            const scoreMessage = document.getElementById('scoreMessage');
+            
+            scoreCircle.className = `score-circle score-${category}`;
+            scoreText.textContent = Math.round(score) + '%';
+            scoreMessage.textContent = getScoreMessage(score);
+            
+            // Show detailed breakdown
+            const breakdown = document.getElementById('resultsBreakdown');
+            const correct = Math.round((score / 100) * totalQuestions);
+            const incorrect = totalQuestions - correct;
+            
+            breakdown.innerHTML = `
+                <div class="result-item">
+                    <span>Total Questions:</span>
+                    <span>${totalQuestions}</span>
+                </div>
+                <div class="result-item">
+                    <span>Correct Answers:</span>
+                    <span style="color: #27ae60;">${correct}</span>
+                </div>
+                <div class="result-item">
+                    <span>Incorrect Answers:</span>
+                    <span style="color: #e74c3c;">${incorrect}</span>
+                </div>
+                <div class="result-item">
+                    <span><strong>Final Score:</strong></span>
+                    <span><strong>${Math.round(score)}%</strong></span>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = {};
+            quizSubmitted = false;
+            
+            // Reset all questions
+            questions.forEach(question => {
+                const options = question.querySelectorAll('.options li');
+                const explanation = question.querySelector('.explanation');
+                
+                options.forEach(opt => {
+                    opt.classList.remove('selected', 'correct', 'incorrect');
+                });
+                
+                explanation.style.display = 'none';
+            });
+            
+            // Show quiz, hide results
+            document.querySelector('.quiz-container').style.display = 'block';
+            document.getElementById('scoreContainer').style.display = 'none';
+            
+            // Reset to first question
+            showQuestion(0);
+        }
+
+        // Initialize
+        showQuestion(0);
+    </script>
+</body>
+</html>
