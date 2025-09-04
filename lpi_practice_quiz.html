@@ -633,6 +633,8 @@
         let examStarted = false;
         let examTimer = null;
         let timeRemaining = 30 * 60; // 30 minutes in seconds
+        let shuffledQuestions = [];
+        let questionOrder = [];
 
         // Correct answers
         const correctAnswers = {
@@ -658,6 +660,26 @@
             20: 'b'  // /etc/fstab
         };
 
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+        
+        function shuffleQuestions() {
+            // Create array of question indices [0, 1, 2, ..., 19]
+            const questionIndices = Array.from({length: totalQuestions}, (_, i) => i);
+            
+            // Shuffle the indices
+            questionOrder = shuffleArray(questionIndices);
+            
+            // Create shuffled questions array
+            shuffledQuestions = questionOrder.map(index => questions[index]);
+        }
+        
         function updateProgressBar() {
             const progress = ((currentQuestion + 1) / totalQuestions) * 100;
             const progressBar = document.getElementById('progressBar');
@@ -667,6 +689,9 @@
         
         function startExam() {
             examStarted = true;
+            
+            // Shuffle questions for this exam session
+            shuffleQuestions();
             
             // Hide exam info and show quiz
             document.getElementById('examInfo').style.display = 'none';
@@ -716,7 +741,10 @@
 
         function showQuestion(n) {
             questions.forEach(q => q.classList.remove('active'));
-            questions[n].classList.add('active');
+            
+            // Use shuffled questions if exam has started, otherwise use original order
+            const questionToShow = examStarted && shuffledQuestions.length > 0 ? shuffledQuestions[n] : questions[n];
+            questionToShow.classList.add('active');
             
             document.getElementById('prevBtn').disabled = (n === 0);
             document.getElementById('nextBtn').style.display = (n === totalQuestions - 1) ? 'none' : 'inline-block';
@@ -738,7 +766,8 @@
         // Handle option selection
         document.addEventListener('click', function(e) {
             if (e.target.matches('.options li') && !quizSubmitted && examStarted) {
-                const questionNum = parseInt(e.target.closest('.question').dataset.question);
+                const questionElement = e.target.closest('.question');
+                const questionNum = parseInt(questionElement.dataset.question);
                 const options = e.target.parentElement.querySelectorAll('li');
                 
                 // Remove previous selection
@@ -747,7 +776,7 @@
                 // Select current option
                 e.target.classList.add('selected');
                 
-                // Store answer
+                // Store answer using original question number
                 userAnswers[questionNum] = e.target.dataset.answer;
             }
         });
@@ -775,8 +804,9 @@
         }
 
         function showExplanations() {
-            questions.forEach((question, index) => {
-                const questionNum = index + 1;
+            // Show explanations for all questions (both original and shuffled)
+            questions.forEach((question) => {
+                const questionNum = parseInt(question.dataset.question);
                 const options = question.querySelectorAll('.options li');
                 const explanation = question.querySelector('.explanation');
                 const userAnswer = userAnswers[questionNum];
@@ -873,6 +903,8 @@
             quizSubmitted = false;
             examStarted = false;
             timeRemaining = 30 * 60;
+            shuffledQuestions = [];
+            questionOrder = [];
             
             // Clear timer
             if (examTimer) {
