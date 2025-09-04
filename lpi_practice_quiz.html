@@ -44,6 +44,53 @@
             opacity: 0.9;
         }
 
+        .exam-timer {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .exam-timer.warning {
+            background: #f39c12;
+            animation: pulse 1s infinite;
+        }
+
+        .exam-timer.critical {
+            background: #c0392b;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .exam-info {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .exam-warning {
+            background: #f39c12;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+
         .quiz-container {
             padding: 30px;
         }
@@ -236,13 +283,28 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🐧 LPI Practice Quiz</h1>
-            <p>Linux Professional Institute Certification Practice</p>
+            <h1>🐧 LPI Practice Exam</h1>
+            <p>Linux Professional Institute Certification - Exam Simulation</p>
         </div>
         
-        <div class="quiz-container">
-            <div class="progress">
-                <div class="progress-bar" id="progressBar" style="width: 0%;">0%</div>
+        <div class="quiz-container" id="quizContainer">
+            <div class="exam-info" id="examInfo">
+                <h3>🕒 LPIC Exam Simulation - 60 Questions in 90 Minutes</h3>
+                <p>This practice exam simulates the real LPI certification exam format.</p>
+                <p><strong>Instructions:</strong> Answer all questions. You can review and change answers before submitting.</p>
+                <button class="btn" onclick="startExam()" id="startBtn">Start Exam</button>
+            </div>
+            
+            <div class="exam-timer" id="examTimer" style="display: none;">
+                <span id="timeDisplay">⏰ Time Remaining: 90:00</span>
+            </div>
+            
+            <div class="exam-warning" id="examWarning" style="display: none;">
+                ⚠️ Warning: Do not refresh the page or close the browser during the exam!
+            </div>
+            
+            <div class="progress" id="progressContainer" style="display: none;">
+                <div class="progress-bar" id="progressBar" style="width: 0%;">Question 1 of 10</div>
             </div>
 
             <!-- Question 1 -->
@@ -418,6 +480,9 @@
         let currentQuestion = 0;
         let userAnswers = {};
         let quizSubmitted = false;
+        let examStarted = false;
+        let examTimer = null;
+        let timeRemaining = 90 * 60; // 90 minutes in seconds
 
         // Correct answers
         const correctAnswers = {
@@ -437,7 +502,56 @@
             const progress = ((currentQuestion + 1) / totalQuestions) * 100;
             const progressBar = document.getElementById('progressBar');
             progressBar.style.width = progress + '%';
-            progressBar.textContent = Math.round(progress) + '%';
+            progressBar.textContent = `Question ${currentQuestion + 1} of ${totalQuestions}`;
+        }
+        
+        function startExam() {
+            examStarted = true;
+            
+            // Hide exam info and show quiz
+            document.getElementById('examInfo').style.display = 'none';
+            document.getElementById('examTimer').style.display = 'block';
+            document.getElementById('examWarning').style.display = 'block';
+            document.getElementById('progressContainer').style.display = 'block';
+            
+            // Show first question and controls
+            showQuestion(0);
+            document.querySelector('.controls').style.display = 'block';
+            
+            // Start timer
+            startTimer();
+        }
+        
+        function startTimer() {
+            examTimer = setInterval(function() {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    // Time's up - auto submit
+                    clearInterval(examTimer);
+                    alert('Time\'s up! The exam will be automatically submitted.');
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const timerElement = document.getElementById('examTimer');
+            const timeDisplay = document.getElementById('timeDisplay');
+            timeDisplay.textContent = `⏰ Time Remaining: ${timeString}`;
+            
+            // Change timer color based on time remaining
+            timerElement.className = 'exam-timer';
+            if (timeRemaining <= 300) { // Last 5 minutes
+                timerElement.className += ' critical';
+            } else if (timeRemaining <= 900) { // Last 15 minutes
+                timerElement.className += ' warning';
+            }
         }
 
         function showQuestion(n) {
@@ -452,6 +566,8 @@
         }
 
         function changeQuestion(direction) {
+            if (!examStarted) return;
+            
             const newQuestion = currentQuestion + direction;
             if (newQuestion >= 0 && newQuestion < totalQuestions) {
                 currentQuestion = newQuestion;
@@ -461,7 +577,7 @@
 
         // Handle option selection
         document.addEventListener('click', function(e) {
-            if (e.target.matches('.options li') && !quizSubmitted) {
+            if (e.target.matches('.options li') && !quizSubmitted && examStarted) {
                 const questionNum = parseInt(e.target.closest('.question').dataset.question);
                 const options = e.target.parentElement.querySelectorAll('li');
                 
@@ -520,9 +636,19 @@
         }
 
         function submitQuiz() {
-            if (Object.keys(userAnswers).length < totalQuestions) {
-                alert('Please answer all questions before submitting.');
-                return;
+            if (!examStarted) return;
+            
+            const answeredQuestions = Object.keys(userAnswers).length;
+            if (answeredQuestions < totalQuestions) {
+                const unanswered = totalQuestions - answeredQuestions;
+                if (!confirm(`You have ${unanswered} unanswered questions. Are you sure you want to submit?`)) {
+                    return;
+                }
+            }
+            
+            // Stop timer
+            if (examTimer) {
+                clearInterval(examTimer);
             }
             
             quizSubmitted = true;
@@ -574,6 +700,14 @@
             currentQuestion = 0;
             userAnswers = {};
             quizSubmitted = false;
+            examStarted = false;
+            timeRemaining = 90 * 60;
+            
+            // Clear timer
+            if (examTimer) {
+                clearInterval(examTimer);
+                examTimer = null;
+            }
             
             // Reset all questions
             questions.forEach(question => {
@@ -591,12 +725,29 @@
             document.querySelector('.quiz-container').style.display = 'block';
             document.getElementById('scoreContainer').style.display = 'none';
             
-            // Reset to first question
-            showQuestion(0);
+            // Reset to exam start screen
+            document.getElementById('examInfo').style.display = 'block';
+            document.getElementById('examTimer').style.display = 'none';
+            document.getElementById('examWarning').style.display = 'none';
+            document.getElementById('progressContainer').style.display = 'none';
+            document.querySelector('.controls').style.display = 'none';
+            
+            // Hide all questions
+            questions.forEach(q => q.classList.remove('active'));
         }
 
-        // Initialize
-        showQuestion(0);
+        // Initialize - hide controls and questions until exam starts
+        document.querySelector('.controls').style.display = 'none';
+        questions.forEach(q => q.classList.remove('active'));
+        
+        // Prevent page refresh during exam
+        window.addEventListener('beforeunload', function(e) {
+            if (examStarted && !quizSubmitted) {
+                e.preventDefault();
+                e.returnValue = 'Are you sure you want to leave? Your exam progress will be lost.';
+                return 'Are you sure you want to leave? Your exam progress will be lost.';
+            }
+        });
     </script>
 </body>
 </html>
