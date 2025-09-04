@@ -289,14 +289,14 @@
         
         <div class="quiz-container" id="quizContainer">
             <div class="exam-info" id="examInfo">
-                <h3>🕒 LPI Practice Exam - 10 Questions in 15 Minutes</h3>
-                <p>This practice exam simulates the real LPI certification exam format with a scaled-down version.</p>
-                <p><strong>Instructions:</strong> Answer all questions. You can review and change answers before submitting.</p>
+                <h3>🕒 LPI Practice Exam - 20 Questions in 30 Minutes</h3>
+                <p>This practice exam simulates the real LPI certification exam format with comprehensive Linux questions.</p>
+                <p><strong>Instructions:</strong> Answer all questions. You can navigate between questions and review your answers before submitting.</p>
                 <button class="btn" onclick="startExam()" id="startBtn">Start Exam</button>
             </div>
             
             <div class="exam-timer" id="examTimer" style="display: none;">
-                <span id="timeDisplay">⏰ Time Remaining: 15:00</span>
+                <span id="timeDisplay">⏰ Time Remaining: 30:00</span>
             </div>
             
             <div class="exam-warning" id="examWarning" style="display: none;">
@@ -457,6 +457,156 @@
                 </div>
             </div>
 
+            <!-- Question 11 -->
+            <div class="question" data-question="11">
+                <h3>11. Which command displays the amount of disk space used and available?</h3>
+                <ul class="options">
+                    <li data-answer="a">du</li>
+                    <li data-answer="b">df</li>
+                    <li data-answer="c">free</li>
+                    <li data-answer="d">fdisk</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p><code>df</code> (disk free) shows filesystem disk space usage. <code>du</code> shows directory space usage, <code>free</code> shows memory usage, and <code>fdisk</code> manages disk partitions.</p>
+                </div>
+            </div>
+
+            <!-- Question 12 -->
+            <div class="question" data-question="12">
+                <h3>12. What does the command 'tail -f filename' do?</h3>
+                <ul class="options">
+                    <li data-answer="a">Shows the first 10 lines of the file</li>
+                    <li data-answer="b">Shows the last 10 lines and follows new additions</li>
+                    <li data-answer="c">Finds files with matching names</li>
+                    <li data-answer="d">Fixes file permissions</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p><code>tail -f</code> shows the last 10 lines of a file and continues to display new lines as they are added. This is commonly used for monitoring log files in real-time.</p>
+                </div>
+            </div>
+
+            <!-- Question 13 -->
+            <div class="question" data-question="13">
+                <h3>13. Which file contains the system's hostname?</h3>
+                <ul class="options">
+                    <li data-answer="a">/etc/hostname</li>
+                    <li data-answer="b">/etc/hosts</li>
+                    <li data-answer="c">/etc/passwd</li>
+                    <li data-answer="d">/etc/fstab</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>/etc/hostname contains the system's hostname. /etc/hosts maps hostnames to IP addresses, /etc/passwd contains user account info, and /etc/fstab contains filesystem mount information.</p>
+                </div>
+            </div>
+
+            <!-- Question 14 -->
+            <div class="question" data-question="14">
+                <h3>14. What is the purpose of the 'crontab' command?</h3>
+                <ul class="options">
+                    <li data-answer="a">Create tables in databases</li>
+                    <li data-answer="b">Schedule automated tasks</li>
+                    <li data-answer="c">Display running processes</li>
+                    <li data-answer="d">Configure network settings</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p><code>crontab</code> is used to schedule automated tasks (cron jobs) that run at specified times or intervals. It manages the cron table for the current user.</p>
+                </div>
+            </div>
+
+            <!-- Question 15 -->
+            <div class="question" data-question="15">
+                <h3>15. Which command shows the manual page for a command?</h3>
+                <ul class="options">
+                    <li data-answer="a">help</li>
+                    <li data-answer="b">man</li>
+                    <li data-answer="c">info</li>
+                    <li data-answer="d">doc</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p><code>man</code> displays the manual page for commands, providing detailed documentation including syntax, options, and examples. <code>info</code> provides alternative documentation, while <code>help</code> gives brief command help.</p>
+                </div>
+            </div>
+
+            <!-- Question 16 -->
+            <div class="question" data-question="16">
+                <h3>16. What does 'umask 022' set the default permissions to?</h3>
+                <ul class="options">
+                    <li data-answer="a">755 for directories, 644 for files</li>
+                    <li data-answer="b">777 for directories, 666 for files</li>
+                    <li data-answer="c">700 for directories, 600 for files</li>
+                    <li data-answer="d">775 for directories, 664 for files</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>umask 022 subtracts 022 from the default permissions (777 for directories, 666 for files), resulting in 755 for directories (rwxr-xr-x) and 644 for files (rw-r--r--).</p>
+                </div>
+            </div>
+
+            <!-- Question 17 -->
+            <div class="question" data-question="17">
+                <h3>17. Which command is used to change file ownership?</h3>
+                <ul class="options">
+                    <li data-answer="a">chmod</li>
+                    <li data-answer="b">chown</li>
+                    <li data-answer="c">chgrp</li>
+                    <li data-answer="d">usermod</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p><code>chown</code> changes file ownership (user and/or group). <code>chmod</code> changes permissions, <code>chgrp</code> changes only group ownership, and <code>usermod</code> modifies user accounts.</p>
+                </div>
+            </div>
+
+            <!-- Question 18 -->
+            <div class="question" data-question="18">
+                <h3>18. What does the command 'mount' do without arguments?</h3>
+                <ul class="options">
+                    <li data-answer="a">Mounts all filesystems</li>
+                    <li data-answer="b">Shows currently mounted filesystems</li>
+                    <li data-answer="c">Unmounts all filesystems</li>
+                    <li data-answer="d">Repairs filesystem errors</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>The <code>mount</code> command without arguments displays all currently mounted filesystems, showing the device, mount point, filesystem type, and mount options.</p>
+                </div>
+            </div>
+
+            <!-- Question 19 -->
+            <div class="question" data-question="19">
+                <h3>19. Which signal does 'kill -9' send to a process?</h3>
+                <ul class="options">
+                    <li data-answer="a">SIGTERM (terminate gracefully)</li>
+                    <li data-answer="b">SIGKILL (force kill)</li>
+                    <li data-answer="c">SIGHUP (hangup)</li>
+                    <li data-answer="d">SIGSTOP (pause)</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p><code>kill -9</code> sends SIGKILL, which forcefully terminates a process immediately without allowing it to clean up. This should be used as a last resort when SIGTERM (kill without -9) doesn't work.</p>
+                </div>
+            </div>
+
+            <!-- Question 20 -->
+            <div class="question" data-question="20">
+                <h3>20. What is the purpose of the '/etc/fstab' file?</h3>
+                <ul class="options">
+                    <li data-answer="a">Contains user account information</li>
+                    <li data-answer="b">Defines filesystems to be mounted at boot</li>
+                    <li data-answer="c">Lists running processes</li>
+                    <li data-answer="d">Stores system logs</li>
+                </ul>
+                <div class="explanation">
+                    <h4>Explanation:</h4>
+                    <p>/etc/fstab (filesystem table) contains information about filesystems and defines which filesystems should be mounted automatically at system boot, including mount points, filesystem types, and mount options.</p>
+                </div>
+            </div>
+
             <div class="controls">
                 <button class="btn" id="prevBtn" onclick="changeQuestion(-1)" disabled>Previous</button>
                 <button class="btn" id="nextBtn" onclick="changeQuestion(1)">Next</button>
@@ -482,7 +632,7 @@
         let quizSubmitted = false;
         let examStarted = false;
         let examTimer = null;
-        let timeRemaining = 15 * 60; // 15 minutes in seconds
+        let timeRemaining = 30 * 60; // 30 minutes in seconds
 
         // Correct answers
         const correctAnswers = {
@@ -495,7 +645,17 @@
             7: 'd',  // all of the above
             8: 'b',  // symbolic link
             9: 'd',  // all of the above
-            10: 'b'  // /
+            10: 'b', // /
+            11: 'b', // df
+            12: 'b', // tail -f follows
+            13: 'a', // /etc/hostname
+            14: 'b', // schedule automated tasks
+            15: 'b', // man
+            16: 'a', // umask 022
+            17: 'b', // chown
+            18: 'b', // mount shows mounted
+            19: 'b', // SIGKILL
+            20: 'b'  // /etc/fstab
         };
 
         function updateProgressBar() {
@@ -701,7 +861,7 @@
             userAnswers = {};
             quizSubmitted = false;
             examStarted = false;
-            timeRemaining = 15 * 60;
+            timeRemaining = 30 * 60;
             
             // Clear timer
             if (examTimer) {
