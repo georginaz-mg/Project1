@@ -289,14 +289,14 @@
         
         <div class="quiz-container" id="quizContainer">
             <div class="exam-info" id="examInfo">
-                <h3>🕒 LPIC Exam Simulation - 60 Questions in 90 Minutes</h3>
-                <p>This practice exam simulates the real LPI certification exam format.</p>
+                <h3>🕒 LPI Practice Exam - 10 Questions in 15 Minutes</h3>
+                <p>This practice exam simulates the real LPI certification exam format with a scaled-down version.</p>
                 <p><strong>Instructions:</strong> Answer all questions. You can review and change answers before submitting.</p>
                 <button class="btn" onclick="startExam()" id="startBtn">Start Exam</button>
             </div>
             
             <div class="exam-timer" id="examTimer" style="display: none;">
-                <span id="timeDisplay">⏰ Time Remaining: 90:00</span>
+                <span id="timeDisplay">⏰ Time Remaining: 15:00</span>
             </div>
             
             <div class="exam-warning" id="examWarning" style="display: none;">
@@ -482,7 +482,7 @@
         let quizSubmitted = false;
         let examStarted = false;
         let examTimer = null;
-        let timeRemaining = 90 * 60; // 90 minutes in seconds
+        let timeRemaining = 15 * 60; // 15 minutes in seconds
 
         // Correct answers
         const correctAnswers = {
@@ -701,7 +701,7 @@
             userAnswers = {};
             quizSubmitted = false;
             examStarted = false;
-            timeRemaining = 90 * 60;
+            timeRemaining = 15 * 60;
             
             // Clear timer
             if (examTimer) {
