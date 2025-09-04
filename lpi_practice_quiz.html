@@ -818,8 +818,19 @@
             // Show explanations
             showExplanations();
             
-            // Hide quiz, show results
-            document.querySelector('.quiz-container').style.display = 'none';
+            // Keep quiz visible but disable option clicking
+            // Hide timer and exam warning, but keep questions and controls visible
+            document.getElementById('examTimer').style.display = 'none';
+            document.getElementById('examWarning').style.display = 'none';
+            
+            // Add review mode indicator
+            const reviewIndicator = document.createElement('div');
+            reviewIndicator.id = 'reviewIndicator';
+            reviewIndicator.className = 'exam-info';
+            reviewIndicator.innerHTML = '<h3>📋 Review Mode - Check Your Answers</h3><p>Green = Correct, Red = Your Incorrect Answer. Navigate through questions to see explanations.</p>';
+            document.getElementById('progressContainer').insertAdjacentElement('beforebegin', reviewIndicator);
+            
+            // Show results at the end
             document.getElementById('scoreContainer').style.display = 'block';
             
             // Update score display
@@ -881,9 +892,14 @@
                 explanation.style.display = 'none';
             });
             
-            // Show quiz, hide results
-            document.querySelector('.quiz-container').style.display = 'block';
+            // Hide results
             document.getElementById('scoreContainer').style.display = 'none';
+            
+            // Remove review mode indicator if it exists
+            const reviewIndicator = document.getElementById('reviewIndicator');
+            if (reviewIndicator) {
+                reviewIndicator.remove();
+            }
             
             // Reset to exam start screen
             document.getElementById('examInfo').style.display = 'block';
